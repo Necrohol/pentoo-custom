@@ -1,0 +1,6 @@
+gentoo:default/linux/riscv/23.0/rv64/lp64d
+gentoo:features/llvm
+gentoo:features/hardened
+gentoo:targets/desktop
+pentoo:pentoo/base
+../../../../../../../features/openrc-compat

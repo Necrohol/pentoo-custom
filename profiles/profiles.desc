@@ -27,3 +27,9 @@ amd64	pentoo/hardened/linux/amd64_r1/bleeding_edge		dev
 
 #arm	pentoo/hardened/linux/uclibc/arm			dev
 #arm	pentoo/hardened/linux/uclibc/arm/bleeding_edge		dev
+amd64	pentoo/hardened/linux/amd64/23.0/llvm/systemd	exp
+amd64	pentoo/hardened/linux/amd64/23.0/llvm/openrc	exp
+arm64	pentoo/hardened/linux/arm64/23.0/llvm/systemd	exp
+arm64	pentoo/hardened/linux/arm64/23.0/llvm/openrc	exp
+riscv	pentoo/hardened/linux/riscv64/23.0/llvm/systemd	exp
+riscv	pentoo/hardened/linux/riscv64/23.0/llvm/openrc	exp

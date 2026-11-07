@@ -1,0 +1,5 @@
+gentoo:default/linux/arm64/23.0/llvm
+gentoo:features/hardened/arm64
+gentoo:targets/desktop
+pentoo:pentoo/base
+../../../../../../../features/openrc-compat

@@ -1,0 +1,5 @@
+gentoo:default/linux/amd64/23.0/llvm/systemd
+gentoo:features/hardened/amd64
+gentoo:targets/desktop
+pentoo:pentoo/base
+../../../../../../../features/systemd-compat

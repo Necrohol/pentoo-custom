@@ -1,0 +1,24 @@
+# Builder image for pentoo-custom porting work (amd64 / arm64 / riscv64).
+# Works with rootless podman, podman-docker, or docker.
+#
+#   podman build --platform linux/arm64 \
+#       --build-arg STAGE3=docker.io/gentoo/stage3:arm64-systemd \
+#       -t pentoo-build:arm64-systemd containers/
+#
+# Normally you don't call this directly: use containers/build.sh.
+#
+# STAGE3 tags follow gentoo/stage3 naming, e.g. amd64-systemd, arm64-openrc,
+# rv64_lp64d-systemd (riscv tag name unverified, override with STAGE3_TAG in build.sh).
+ARG STAGE3=docker.io/gentoo/stage3:amd64-systemd
+FROM ${STAGE3}
+
+# Gentoo ::gentoo tree snapshot + git (pentoo, pentoo-custom and genpi64 are git-synced at run time).
+# --getbinpkg keeps this fast when the stage3 ships a binhost config; harmless if not.
+RUN emerge-webrsync -q \
+ && emerge -q --noreplace --getbinpkg --usepkg dev-vcs/git \
+ && rm -rf /var/cache/distfiles/* /var/tmp/portage/*
+
+COPY inner-build.sh /usr/local/bin/inner-build
+RUN chmod +x /usr/local/bin/inner-build
+
+ENTRYPOINT ["/usr/local/bin/inner-build"]
