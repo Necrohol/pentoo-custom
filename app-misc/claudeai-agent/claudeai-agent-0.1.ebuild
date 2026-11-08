@@ -57,7 +57,8 @@ pkg_postinst() {
 	elog "access token for it (Settings > Applications; read:user, write:repository, write:issue),"
 	elog "then run: claudeai forgejo setup   (stores the token 0600 under /home/claudeai/.config/claudeai,"
 	elog "sets a git credential helper, and registers the forgejo-mcp server with Claude Code)."
-	elog "A forgejo-mcp binary is not packaged here; install one and put it on PATH."
+	elog "raohwork/forgejo-mcp is not packaged here (install it from your overlay); it must be on PATH"
+	elog "for the claudeai user as 'forgejo-mcp'."
 	elog "Mirror a repository into Forgejo with: claudeai forgejo mirror https://github.com/owner/repo"
 	elog
 	elog "Run dispatch-conf/etc-update after installing dev-util/claude-code so that"

@@ -10,9 +10,11 @@ ENV_FILE="${CLAUDEAI_FORGEJO_ENV:-${XDG_CONFIG_HOME:-${HOME}/.config}/claudeai/f
 # shellcheck disable=SC1090
 . "${ENV_FILE}"
 
-# both known implementations: forgejo/forgejo-mcp (GITEA_*) and raohwork/forgejo-mcp (FORGEJOMCP_*)
-export GITEA_HOST="${FORGEJO_URL}" GITEA_ACCESS_TOKEN="${FORGEJO_TOKEN}"
+# Default: raohwork/forgejo-mcp (`forgejo-mcp stdio`, reads FORGEJOMCP_SERVER/FORGEJOMCP_TOKEN).
+# The GITEA_* names are exported too so forgejo/forgejo-mcp also works: set
+# FORGEJO_MCP_ARGS='-t stdio' in the env file for that one.
 export FORGEJOMCP_SERVER="${FORGEJO_URL}" FORGEJOMCP_TOKEN="${FORGEJO_TOKEN}"
+export GITEA_HOST="${FORGEJO_URL}" GITEA_ACCESS_TOKEN="${FORGEJO_TOKEN}"
 
 # shellcheck disable=SC2086
-exec "${FORGEJO_MCP_BIN:-forgejo-mcp}" ${FORGEJO_MCP_ARGS:--t stdio}
+exec "${FORGEJO_MCP_BIN:-forgejo-mcp}" ${FORGEJO_MCP_ARGS:-stdio}

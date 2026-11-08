@@ -99,10 +99,11 @@ cmd_setup() {
 			printf '%s\n' "${keep}"
 		else
 			cat <<'EOF'
-# MCP server binary and arguments. Defaults suit forgejo/forgejo-mcp (-t stdio);
-# for raohwork/forgejo-mcp use FORGEJO_MCP_ARGS='stdio'.
+# MCP server binary and arguments. Defaults suit raohwork/forgejo-mcp (`forgejo-mcp stdio`);
+# for forgejo/forgejo-mcp use FORGEJO_MCP_ARGS='-t stdio'.
+# Keep the token out of ~/.forgejo-mcp.yaml: this file (mode 0600) is the one place it lives.
 #FORGEJO_MCP_BIN='forgejo-mcp'
-#FORGEJO_MCP_ARGS='-t stdio'
+#FORGEJO_MCP_ARGS='stdio'
 EOF
 		fi
 	} > "${ENV_FILE}.new"
