@@ -1,0 +1,13 @@
+# Local Claude agent (OpenRC). Defaults shown; uncomment to change.
+
+# User and home of the agent (acct-user/claudeai)
+#claudeai_user="claudeai"
+#claudeai_home="/home/claudeai"
+
+# tmux socket and session name (the claudeai wrapper uses the same defaults;
+# set CLAUDEAI_SOCK / CLAUDEAI_SESSION in your environment if you change them)
+#claudeai_sock="/run/claudeai/tmux.sock"
+#claudeai_session="claudeai"
+
+# Claude Code binary
+#claudeai_bin="/opt/bin/claude"

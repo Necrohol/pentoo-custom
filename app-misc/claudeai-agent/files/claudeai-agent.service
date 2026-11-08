@@ -1,0 +1,29 @@
+[Unit]
+Description=Local Claude agent (Claude Code in a tmux session, user claudeai)
+Documentation=https://code.claude.com/docs/en/overview
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/bin/claude
+
+[Service]
+Type=forking
+User=claudeai
+Group=claudeai
+Environment=HOME=/home/claudeai
+WorkingDirectory=/home/claudeai
+RuntimeDirectory=claudeai
+RuntimeDirectoryMode=0700
+ExecStartPre=/usr/bin/mkdir -p /home/claudeai/workspace
+ExecStart=/usr/bin/tmux -S /run/claudeai/tmux.sock new-session -d -s claudeai -c /home/claudeai/workspace /opt/bin/claude
+ExecStop=/usr/bin/tmux -S /run/claudeai/tmux.sock kill-session -t claudeai
+# if you /exit claude the session ends cleanly and the unit stops; crashes restart it
+Restart=on-failure
+RestartSec=10
+
+# light hardening: the dedicated user is the main boundary
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

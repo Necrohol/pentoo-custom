@@ -1,0 +1,41 @@
+#!/sbin/openrc-run
+# Local Claude agent: Claude Code in a tmux session as user claudeai.
+
+description="Local Claude agent (Claude Code in a tmux session)"
+
+: "${claudeai_user:=claudeai}"
+: "${claudeai_home:=/home/${claudeai_user}}"
+: "${claudeai_sock:=/run/claudeai/tmux.sock}"
+: "${claudeai_session:=claudeai}"
+: "${claudeai_bin:=/opt/bin/claude}"
+
+depend() {
+	use net dns logger
+}
+
+_as_agent() {
+	runuser -u "${claudeai_user}" -- env HOME="${claudeai_home}" "$@"
+}
+
+start_pre() {
+	if [ ! -x "${claudeai_bin}" ]; then
+		eerror "${claudeai_bin} not found (emerge dev-util/claude-code)"
+		return 1
+	fi
+	checkpath -d -m 0700 -o "${claudeai_user}:${claudeai_user}" "$(dirname "${claudeai_sock}")"
+	checkpath -d -m 0750 -o "${claudeai_user}:${claudeai_user}" "${claudeai_home}/workspace"
+}
+
+start() {
+	ebegin "Starting ${RC_SVCNAME}"
+	_as_agent /usr/bin/tmux -S "${claudeai_sock}" new-session -d \
+		-s "${claudeai_session}" -c "${claudeai_home}/workspace" "${claudeai_bin}"
+	eend $?
+}
+
+stop() {
+	ebegin "Stopping ${RC_SVCNAME}"
+	# no session left is fine
+	_as_agent /usr/bin/tmux -S "${claudeai_sock}" kill-session -t "${claudeai_session}" 2>/dev/null
+	eend 0
+}

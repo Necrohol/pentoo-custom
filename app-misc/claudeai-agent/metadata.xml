@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>mike@michaellawrenceit.com</email>
+		<name>Michael</name>
+	</maintainer>
+	<longdescription>
+		Runs Claude Code (dev-util/claude-code) as a persistent tmux session under a
+		dedicated unprivileged user (claudeai, home /home/claudeai), with systemd and
+		OpenRC service files and a small claudeai wrapper to attach, check status,
+		open a shell as that user, or run one-off prompts.
+	</longdescription>
+	<use>
+		<flag name="sudo">Depend on app-admin/sudo so non-root users can use the claudeai wrapper</flag>
+	</use>
+</pkgmetadata>
