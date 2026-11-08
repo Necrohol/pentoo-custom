@@ -1,0 +1,18 @@
+#!/bin/sh
+# claudeai-forgejo-mcp - start a forgejo-mcp server with the agent's Forgejo credentials.
+# Claude Code launches this (registered by `claudeai forgejo setup`). The token is read
+# from ~/.config/claudeai/forgejo.env and handed over as environment variables, so it is
+# in neither ~/.claude.json nor the process arguments.
+set -eu
+
+ENV_FILE="${CLAUDEAI_FORGEJO_ENV:-${XDG_CONFIG_HOME:-${HOME}/.config}/claudeai/forgejo.env}"
+[ -r "${ENV_FILE}" ] || { echo "claudeai-forgejo-mcp: ${ENV_FILE} missing; run 'claudeai forgejo setup'" >&2; exit 1; }
+# shellcheck disable=SC1090
+. "${ENV_FILE}"
+
+# both known implementations: forgejo/forgejo-mcp (GITEA_*) and raohwork/forgejo-mcp (FORGEJOMCP_*)
+export GITEA_HOST="${FORGEJO_URL}" GITEA_ACCESS_TOKEN="${FORGEJO_TOKEN}"
+export FORGEJOMCP_SERVER="${FORGEJO_URL}" FORGEJOMCP_TOKEN="${FORGEJO_TOKEN}"
+
+# shellcheck disable=SC2086
+exec "${FORGEJO_MCP_BIN:-forgejo-mcp}" ${FORGEJO_MCP_ARGS:--t stdio}

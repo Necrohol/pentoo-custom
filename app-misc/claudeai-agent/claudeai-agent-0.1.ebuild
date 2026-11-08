@@ -20,14 +20,20 @@ IUSE="sudo"
 RDEPEND="
 	acct-group/claudeai
 	acct-user/claudeai
+	app-misc/jq
 	app-misc/tmux
 	dev-util/claude-code
+	dev-vcs/git
+	net-misc/curl
 	sys-apps/util-linux
 	sudo? ( app-admin/sudo )
 "
 
 src_install() {
-	dobin "${FILESDIR}/claudeai"
+	dobin "${FILESDIR}/claudeai" \
+		"${FILESDIR}/claudeai-forgejo" \
+		"${FILESDIR}/claudeai-forgejo-mcp" \
+		"${FILESDIR}/claudeai-git-credential"
 
 	systemd_dounit "${FILESDIR}/claudeai-agent.service"
 
@@ -46,6 +52,13 @@ pkg_postinst() {
 	elog
 	elog "Other commands: claudeai status | shell | run \"<prompt>\""
 	elog "Run as root, or as a user allowed by sudo to run commands as claudeai (USE=sudo)."
+	elog
+	elog "Forgejo instead of GitHub: create a dedicated Forgejo user for the agent and a scoped"
+	elog "access token for it (Settings > Applications; read:user, write:repository, write:issue),"
+	elog "then run: claudeai forgejo setup   (stores the token 0600 under /home/claudeai/.config/claudeai,"
+	elog "sets a git credential helper, and registers the forgejo-mcp server with Claude Code)."
+	elog "A forgejo-mcp binary is not packaged here; install one and put it on PATH."
+	elog "Mirror a repository into Forgejo with: claudeai forgejo mirror https://github.com/owner/repo"
 	elog
 	elog "Run dispatch-conf/etc-update after installing dev-util/claude-code so that"
 	elog "/etc/claude-code/managed-settings.json is merged; otherwise claude may install"

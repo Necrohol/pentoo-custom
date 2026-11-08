@@ -1,0 +1,184 @@
+#!/bin/sh
+# claudeai-forgejo - connect the local Claude agent to a Forgejo instance.
+# Runs as the agent user; normally invoked as:  claudeai forgejo <command>
+#
+#   setup                    ask for URL, bot user and access token; test it; store it
+#                            (~/.config/claudeai/forgejo.env, mode 0600); wire git + MCP
+#   status                   show the configuration, check the token, list MCP registration
+#   mirror CLONE_URL [NAME]  create a pull mirror on Forgejo (e.g. from GitHub)
+#
+# Use a dedicated Forgejo account for the agent and a scoped access token
+# (Settings > Applications > Access tokens), never your admin or personal token.
+# Suggested scopes: read:user, write:repository, write:issue; add write:organization
+# only if the agent must create mirrors in an organization.
+#
+# mirror environment: FORGEJO_MIRROR_OWNER (default: the bot user), FORGEJO_MIRROR_PRIVATE
+# (default true), MIRROR_SOURCE_TOKEN (token for a private source repository).
+set -eu
+
+CONF_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/claudeai"
+ENV_FILE="${CLAUDEAI_FORGEJO_ENV:-${CONF_DIR}/forgejo.env}"
+MCP_LAUNCHER="${CLAUDEAI_MCP_LAUNCHER:-/usr/bin/claudeai-forgejo-mcp}"
+GIT_HELPER="${CLAUDEAI_GIT_HELPER:-/usr/bin/claudeai-git-credential}"
+CLAUDE="${CLAUDEAI_CLAUDE:-/opt/bin/claude}"
+
+die() { echo "claudeai-forgejo: $*" >&2; exit 1; }
+
+usage() {
+	sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+	exit "${1:-1}"
+}
+
+# values end up inside a sourced file: allow only boring characters
+safe() {
+	case $1 in
+		''|*[!A-Za-z0-9._:/@%+=-]*) return 1 ;;
+	esac
+}
+
+load_env() {
+	[ -r "${ENV_FILE}" ] || die "not configured; run: claudeai forgejo setup"
+	# shellcheck disable=SC1090
+	. "${ENV_FILE}"
+	[ -n "${FORGEJO_URL:-}" ] && [ -n "${FORGEJO_TOKEN:-}" ] || die "incomplete ${ENV_FILE}"
+}
+
+# call METHOD PATH [JSON]  ->  sets $code and $body. The token goes to curl through
+# a config on stdin and the JSON through a 0600 temp file, so neither shows in `ps`.
+call() {
+	_method=$1 _path=$2 _json=${3:-}
+	_tmp=$(mktemp)
+	# shellcheck disable=SC2064
+	trap "rm -f '${_tmp}'" EXIT
+	if [ -n "${_json}" ]; then
+		printf '%s' "${_json}" > "${_tmp}"
+		_resp=$(printf 'header = "Authorization: token %s"\nheader = "Content-Type: application/json"\n' "${FORGEJO_TOKEN}" |
+			curl -sS --max-time 30 -K - -X "${_method}" --data @"${_tmp}" -w '\n%{http_code}' "${FORGEJO_URL}/api/v1${_path}") || _resp=
+	else
+		_resp=$(printf 'header = "Authorization: token %s"\n' "${FORGEJO_TOKEN}" |
+			curl -sS --max-time 30 -K - -X "${_method}" -w '\n%{http_code}' "${FORGEJO_URL}/api/v1${_path}") || _resp=
+	fi
+	rm -f "${_tmp}"
+	[ -n "${_resp}" ] || die "cannot reach ${FORGEJO_URL}"
+	code=$(printf '%s\n' "${_resp}" | tail -n 1)
+	body=$(printf '%s\n' "${_resp}" | sed '$d')
+}
+
+cmd_setup() {
+	umask 077
+	mkdir -p "${CONF_DIR}"
+
+	printf 'Forgejo URL (e.g. https://git.example.lan): '
+	read -r url
+	url=${url%/}
+	case ${url} in http://*|https://*) ;; *) die "URL must start with http:// or https://" ;; esac
+	printf 'Forgejo user the agent acts as: '
+	read -r user
+	printf 'Access token (input hidden): '
+	if [ -t 0 ]; then
+		stty -echo
+		read -r token
+		stty echo
+		echo
+	else
+		read -r token
+	fi
+	safe "${url}" && safe "${user}" && safe "${token}" || die "URL, user or token is empty or has unexpected characters"
+
+	FORGEJO_URL=${url} FORGEJO_TOKEN=${token}
+	call GET /user
+	[ "${code}" = 200 ] || die "token rejected by ${url} (HTTP ${code})"
+	login=$(printf '%s' "${body}" | jq -r '.login // empty')
+	[ "${login}" = "${user}" ] || echo "warning: token belongs to '${login}', not '${user}'" >&2
+
+	keep=
+	[ -f "${ENV_FILE}" ] && keep=$(grep '^#\{0,1\}FORGEJO_MCP_' "${ENV_FILE}" || true)
+	{
+		printf "FORGEJO_URL='%s'\nFORGEJO_USER='%s'\nFORGEJO_TOKEN='%s'\n" "${url}" "${user}" "${token}"
+		if [ -n "${keep}" ]; then
+			printf '%s\n' "${keep}"
+		else
+			cat <<'EOF'
+# MCP server binary and arguments. Defaults suit forgejo/forgejo-mcp (-t stdio);
+# for raohwork/forgejo-mcp use FORGEJO_MCP_ARGS='stdio'.
+#FORGEJO_MCP_BIN='forgejo-mcp'
+#FORGEJO_MCP_ARGS='-t stdio'
+EOF
+		fi
+	} > "${ENV_FILE}.new"
+	chmod 600 "${ENV_FILE}.new"
+	mv "${ENV_FILE}.new" "${ENV_FILE}"
+	echo "stored ${ENV_FILE} (mode 0600)"
+
+	git config --global "credential.${url}.helper" "${GIT_HELPER}"
+	echo "git: credential helper set for ${url}"
+
+	if [ -x "${CLAUDE}" ]; then
+		"${CLAUDE}" mcp remove forgejo --scope user >/dev/null 2>&1 || true
+		"${CLAUDE}" mcp add --scope user forgejo -- "${MCP_LAUNCHER}"
+		echo "claude: MCP server 'forgejo' registered (user scope)"
+	else
+		echo "warning: ${CLAUDE} not found; register the MCP server later with:" >&2
+		echo "  claude mcp add --scope user forgejo -- ${MCP_LAUNCHER}" >&2
+	fi
+	echo "note: install a forgejo-mcp binary yourself (not packaged here) and make sure it is on PATH"
+}
+
+cmd_status() {
+	load_env
+	echo "url:   ${FORGEJO_URL}"
+	echo "user:  ${FORGEJO_USER:-?}"
+	call GET /user
+	if [ "${code}" = 200 ]; then
+		echo "token: ok (login $(printf '%s' "${body}" | jq -r '.login // "?"'))"
+	else
+		echo "token: FAILED (HTTP ${code})"
+	fi
+	echo "git:   $(git config --global --get "credential.${FORGEJO_URL}.helper" || echo 'no helper set')"
+	if [ -x "${CLAUDE}" ] && "${CLAUDE}" mcp get forgejo >/dev/null 2>&1; then
+		echo "mcp:   registered"
+	else
+		echo "mcp:   not registered"
+	fi
+	[ "${code}" = 200 ]
+}
+
+cmd_mirror() {
+	load_env
+	[ "$#" -ge 1 ] || usage
+	clone=$1
+	name=${2:-}
+	if [ -z "${name}" ]; then
+		name=${clone##*/}
+		name=${name%.git}
+	fi
+	case ${clone} in
+		https://github.com/*) service=github ;;
+		https://gitlab.com/*) service=gitlab ;;
+		*) service=git ;;
+	esac
+	json=$(jq -n \
+		--arg clone "${clone}" --arg name "${name}" \
+		--arg owner "${FORGEJO_MIRROR_OWNER:-${FORGEJO_USER}}" \
+		--arg service "${service}" --arg token "${MIRROR_SOURCE_TOKEN:-}" \
+		--argjson private "${FORGEJO_MIRROR_PRIVATE:-true}" \
+		'{clone_addr:$clone, repo_name:$name, repo_owner:$owner, service:$service,
+		  mirror:true, mirror_interval:"8h0m0s", private:$private}
+		 + (if $token != "" then {auth_token:$token} else {} end)')
+	call POST /repos/migrate "${json}"
+	case ${code} in
+		201) echo "mirror created: $(printf '%s' "${body}" | jq -r '.html_url // .full_name')" ;;
+		409) die "a repository named '${name}' already exists for that owner" ;;
+		*) die "mirror failed (HTTP ${code}): $(printf '%s' "${body}" | jq -r '.message // .' 2>/dev/null)" ;;
+	esac
+}
+
+cmd="${1:-}"
+[ "$#" -gt 0 ] && shift
+case ${cmd} in
+	setup) cmd_setup ;;
+	status) cmd_status ;;
+	mirror) cmd_mirror "$@" ;;
+	-h|--help|help) usage 0 ;;
+	*) usage 1 ;;
+esac
