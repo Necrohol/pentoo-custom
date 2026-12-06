@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# gentoo-chroots.sh
+# scripts/bootstrap-chroots.sh
 # Download + verify the latest Gentoo stage3 (LLVM, openrc and systemd) for
 # amd64, arm64 and riscv64, unpack each into /srv/chroots/<variant>,
 # apply per-arch hardening flags, and write systemd-nspawn configs.
 #
-# Usage: sudo ./gentoo-chroots.sh [variant ...]
+# Usage: sudo ./scripts/bootstrap-chroots.sh [variant ...]
 #   No args = all six. Example: sudo ./gentoo-chroots.sh arm64-llvm-systemd
 set -euo pipefail
 
