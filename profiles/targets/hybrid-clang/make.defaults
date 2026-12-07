@@ -1,0 +1,10 @@
+# profiles/targets/hybrid-clang/make.defaults
+CC="clang"
+CXX="clang++"
+CPP="clang-cpp"
+AR="llvm-ar"
+NM="llvm-nm"
+RANLIB="llvm-ranlib"
+
+# Keep default GNU libstdc++ & libgcc_s (do NOT pass -rtlib=compiler-rt)
+# Optional: LDFLAGS="-fuse-ld=lld -Wl,--as-needed" (or leave default GNU ld)
