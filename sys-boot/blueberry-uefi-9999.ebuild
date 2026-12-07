@@ -16,7 +16,8 @@ LICENSE="BSD-2-Clause-Patent BSD"
 SLOT="0"
 KEYWORDS=""
 IUSE="debug +uart-driver"
-
+RDEPEND="dev-embedded/rpi-eeprom"
+### users should ensure uefi capabilities via newer rpi Epsom firmware"
 BDEPEND="
 	${PYTHON_DEPS}
 	$(python_gen_any_dep '
