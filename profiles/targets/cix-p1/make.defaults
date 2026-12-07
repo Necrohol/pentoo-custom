@@ -1,0 +1,10 @@
+#Orange Pi 6
+COMMON_FLAGS="-O2 -pipe -mcpu=cortex-a520"
+CFLAGS="${COMMON_FLAGS}"
+CXXFLAGS="${COMMON_FLAGS}"
+FCFLAGS="${COMMON_FLAGS}"
+FFLAGS="${COMMON_FLAGS}"
+
+# Immortalis-G720 uses Mesa's Panthor DRM driver
+VIDEO_CARDS="panthor"
+CPU_FLAGS_ARM="edsp neon thumb vfp vfpv3 vfpv4 vfp-d32 aes sha1 sha2 sha3 sm4 crc32 asimddp i8mm bf16 sve sve2"
