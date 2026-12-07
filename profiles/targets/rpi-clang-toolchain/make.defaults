@@ -20,3 +20,4 @@ FFLAGS="${COMMON_FLAGS}"
 # Ensure lld, compiler-rt, llvm-libunwind, and libc++ stay active
 LDFLAGS="${LDFLAGS} -fuse-ld=lld -rtlib=compiler-rt -unwindlib=libunwind -stdlib=libc++"
 USE="${USE} clang lld llvm-libunwind compiler-rt libcxx"
+GRUB_PLATFORMS="efi-64 efi-32"
