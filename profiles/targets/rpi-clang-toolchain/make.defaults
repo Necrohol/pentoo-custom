@@ -1,0 +1,22 @@
+# Re-assert Clang/LLVM toolchain over genpi64 GCC defaults
+CC="clang"
+CXX="clang++"
+CPP="clang-cpp"
+AR="llvm-ar"
+NM="llvm-nm"
+RANLIB="llvm-ranlib"
+STRIP="llvm-strip"
+OBJCOPY="llvm-objcopy"
+OBJDUMP="llvm-objdump"
+READELF="llvm-readelf"
+
+# Raspberry Pi 5 (BCM2712 / Cortex-A76) tuning for Clang
+COMMON_FLAGS="-O2 -pipe -mcpu=cortex-a76"
+CFLAGS="${COMMON_FLAGS}"
+CXXFLAGS="${COMMON_FLAGS}"
+FCFLAGS="${COMMON_FLAGS}"
+FFLAGS="${COMMON_FLAGS}"
+
+# Ensure lld, compiler-rt, llvm-libunwind, and libc++ stay active
+LDFLAGS="${LDFLAGS} -fuse-ld=lld -rtlib=compiler-rt -unwindlib=libunwind -stdlib=libc++"
+USE="${USE} clang lld llvm-libunwind compiler-rt libcxx"
