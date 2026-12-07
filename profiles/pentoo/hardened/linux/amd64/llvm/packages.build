@@ -1,1 +1,33 @@
-# todo
+dev-util/directx-headers #llvm_targets_DirectX
+dev-python/clang
+dev-util/clazy
+### clazy makes qt build without/etc/portage/env/gcc etc... 
+sci-mathematics/z3 
+###dev-util/ropper sci-mathematics/vampire likewise but lto seems better with z3... 
+## z3 support in llvm/clang 
+llvm-core/llvm
+llvm-core/clang-common
+llvm-runtimes/libunwind
+llvm-runtimes/clang-unwindlib-config
+llvm-core/clang
+llvm-core/clang-linker-config
+llvm-core/flang
+llvm-runtimes/flang-rt
+llvm-core/clang-toolchain-symlinks
+llvm-core/llvm-common
+llvm-core/llvmgold
+llvm-core/lldb
+llvm-runtimes/clang-runtime
+llvm-runtimes/libgcc
+llvm-runtimes/libclc
+llvm-runtimes/compiler-rt
+llvm-runtimes/libatomic-stub
+llvm-runtimes/clang-rtlib-config
+llvm-runtimes/compiler-rt-sanitizers
+llvm-runtimesenmp-amdgcn-amd-amdhsa
+llvm-runtimes/openmp-nvptx64-nvidia-cuda
+llvm-runtimes/openmp-spirv64-intel
+llvm-runtimes/openmp
+llvm-runtimes/offload
+#dev-ml/llvm ocaml target... 
+
