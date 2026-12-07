@@ -1,3 +1,4 @@
+# profiles/targets/arm64-sbc/package.use
 # GRUB2 EFI with Btrfs + Zstd compression and Device Tree support
 sys-boot/grub:2 mount btrfs zstd device-mapper
 
@@ -8,4 +9,7 @@ dev-embedded/u-boot-tools envtools
 sys-kernel/installkernel dracut grub -systemd-boot
 sys-boot/grub:2 mount btrfs zstd device-mapper
 
-
+app-containers/podman btrfs rootless wrapper
+app-containers/buildah btrfs
+app-containers/crun systemd
+net-firewall/nftables modern-kernel
