@@ -7,3 +7,4 @@ FFLAGS="${COMMON_FLAGS}"
 
 VIDEO_CARDS="panfrost"
 CPU_FLAGS_ARM="edsp neon thumb vfp vfpv3 vfpv4 vfp-d32 aes sha1 sha2 crc32 asimddp"
+GRUB_PLATFORMS="efi-64 efi-32"
