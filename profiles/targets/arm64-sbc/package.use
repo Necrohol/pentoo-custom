@@ -3,3 +3,9 @@ sys-boot/grub:2 mount btrfs zstd device-mapper
 
 # U-Boot host/target utilities (mkimage, fw_printenv, dumpimage)
 dev-embedded/u-boot-tools envtools
+# profiles/targets/arm64-sbc/package.use
+# Do NOT put systemd or -systemd here; let the base profile decide!
+sys-kernel/installkernel dracut grub -systemd-boot
+sys-boot/grub:2 mount btrfs zstd device-mapper
+
+
