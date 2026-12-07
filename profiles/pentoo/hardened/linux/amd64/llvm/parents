@@ -1,1 +1,5 @@
-
+gentoo:default/linux/amd64/23.0/split-usr/llvm
+gentoo:targets/desktop
+gentoo:features/hardened/amd64
+pentoo:pentoo/hardened/linux/amd64/binary
+pentoo:pentoo/hardened/linux/amd64/bleeding-edge
