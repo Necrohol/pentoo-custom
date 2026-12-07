@@ -1,3 +1,4 @@
+### Orange Pi 5 & ODROID-M2
 COMMON_FLAGS="-O2 -pipe -mcpu=cortex-a55"
 CFLAGS="${COMMON_FLAGS}"
 CXXFLAGS="${COMMON_FLAGS}"
