@@ -20,7 +20,6 @@ src_install() {
 	insinto /etc/portage/repos.conf
 	newins - gentoo.conf <<EOF
 [DEFAULT]
-[DEFAULT]
 auto-sync = yes
 main-repo = gentoo
 strict-misc-digests = true
@@ -45,7 +44,10 @@ sync-openpgp-key-refresh-retry-overall-timeout = 1200
 sync-openpgp-keyserver = hkps://keys.gentoo.org
 sync-rcu = false
 sync-type = git
-sync-uri = ${primary_uri}
+sync-uri = https://github.com/gentoo-mirror/gentoo.git
+#PRIMARY_URI="https://github.com/gentoo-mirror/gentoo.git"
+#MIRROR_URI="https://codeberg.org/gentoo/gentoo.git"
+#UPSTREAM_URI="https://anongit.gentoo.org/git/repo/sync/gentoo.git"
 EOF
 
 	exeinto /etc/portage/repo.postsync.d
@@ -71,7 +73,7 @@ pkg_postinst() {
 		elog "Portage is now configured to sync ::gentoo via shallow Git."
 		elog "Run 'emaint sync -r gentoo' after emerge finishes to populate the tree."
 	ewarn "Review /etc/portage/repos.conf/gentoo.conf and verify your profile with:\
-	eselect profile list ,eselect profile set , \
+	eselect profile list & ,eselect profile set , \
 	as conversion can possibly break profile symlinks"
 	fi
 }
