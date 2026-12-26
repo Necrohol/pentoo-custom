@@ -2,7 +2,7 @@ EAPI=8
 
 DESCRIPTION="Install Git-backed Portage repos.conf and postsync hook for gentoo"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Portage_with_Git" 
-### Automation of this tedious process at scale ⚖️ 
+### Automation of this tedious process at scale ⚖️  so you don't have to 
 SRC_URI=""
 
 LICENSE="MIT"
