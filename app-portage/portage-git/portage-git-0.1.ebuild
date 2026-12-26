@@ -56,5 +56,23 @@ EOF
 	newexe "${T}/50-git-remotes" 50-git-remotes
 	fperms 0755 /etc/portage/repo.postsync.d/50-git-remotes
 
-	ewarn "Review /etc/portage/repos.conf/gentoo.conf and verify your profile with: eselect profile list"
 }
+
+pkg_postinst() {
+	local repo_dir="${EROOT}/var/db/repos/gentoo"
+
+	# Only wipe if it exists and is NOT already a git repo
+	if [[ -d "${repo_dir}" && ! -d "${repo_dir}/.git" ]]; then
+		ewarn "Removing legacy non-git repository at ${repo_dir}..."
+		rm -rf "${repo_dir}" || die "Failed to remove ${repo_dir}"
+	fi
+
+	if [[ ! -d "${repo_dir}/.git" ]]; then
+		elog "Portage is now configured to sync ::gentoo via shallow Git."
+		elog "Run 'emaint sync -r gentoo' after emerge finishes to populate the tree."
+	ewarn "Review /etc/portage/repos.conf/gentoo.conf and verify your profile with:\
+	eselect profile list ,eselect profile set , \
+	as conversion can possibly break profile symlinks"
+	fi
+}
+
