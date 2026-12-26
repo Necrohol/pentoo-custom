@@ -1,9 +1,24 @@
 #!/bin/sh
 repo="$1"
 location="$3"
+
 [ "$repo" = "gentoo" ] || exit 0
 [ -d "$location/.git" ] || exit 0
 
-git -C "$location" remote set-url origin "@PRIMARY_URI@"
-git -C "$location" remote add gentoo-upstream "@UPSTREAM_URI@" 2>/dev/null || \
-git -C "$location" remote set-url gentoo-upstream "@UPSTREAM_URI@"
+PRIMARY_URI="https://github.com/gentoo-mirror/gentoo.git"
+MIRROR_URI="https://codeberg.org/gentoo/gentoo.git"
+UPSTREAM_URI="https://anongit.gentoo.org/git/repo/sync/gentoo.git"
+
+set_remote() {
+    name="$1"
+    url="$2"
+    if git -C "$location" remote get-url "$name" >/dev/null 2>&1; then
+        git -C "$location" remote set-url "$name" "$url"
+    else
+        git -C "$location" remote add "$name" "$url"
+    fi
+}
+
+set_remote "origin" "$PRIMARY_URI"
+set_remote "codeberg" "$MIRROR_URI"
+set_remote "gentoo-upstream" "$UPSTREAM_URI"
