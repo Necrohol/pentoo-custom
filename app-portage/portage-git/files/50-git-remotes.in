@@ -1,0 +1,9 @@
+#!/bin/sh
+repo="$1"
+location="$3"
+[ "$repo" = "gentoo" ] || exit 0
+[ -d "$location/.git" ] || exit 0
+
+git -C "$location" remote set-url origin "@PRIMARY_URI@"
+git -C "$location" remote add gentoo-upstream "@UPSTREAM_URI@" 2>/dev/null || \
+git -C "$location" remote set-url gentoo-upstream "@UPSTREAM_URI@"
