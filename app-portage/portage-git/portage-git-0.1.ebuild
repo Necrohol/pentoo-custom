@@ -20,20 +20,29 @@ src_install() {
 	insinto /etc/portage/repos.conf
 	newins - gentoo.conf <<EOF
 [DEFAULT]
+[DEFAULT]
 auto-sync = yes
 main-repo = gentoo
 strict-misc-digests = true
 sync-allow-hardlinks = true
+sync-openpgp-key-refresh = true
 sync-rcu = false
 
 [gentoo]
 auto-sync = yes
 location = /var/db/repos/gentoo
+masters = 
 priority = -1000
 strict-misc-digests = true
 sync-allow-hardlinks = true
 sync-openpgp-key-path = /usr/share/openpgp-keys/gentoo-release.asc
-sync-openpgp-key-refresh = false
+sync-openpgp-key-refresh = true
+sync-openpgp-key-refresh-retry-count = 40
+sync-openpgp-key-refresh-retry-delay-exp-base = 2
+sync-openpgp-key-refresh-retry-delay-max = 60
+sync-openpgp-key-refresh-retry-delay-mult = 4
+sync-openpgp-key-refresh-retry-overall-timeout = 1200
+sync-openpgp-keyserver = hkps://keys.gentoo.org
 sync-rcu = false
 sync-type = git
 sync-uri = ${primary_uri}
