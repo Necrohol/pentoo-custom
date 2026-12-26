@@ -2,6 +2,7 @@ EAPI=8
 
 DESCRIPTION="Install Git-backed Portage repos.conf and postsync hook for gentoo"
 HOMEPAGE="https://wiki.gentoo.org/wiki/Portage_with_Git" 
+### Automation of this tedious process at scale ⚖️ 
 SRC_URI=""
 
 LICENSE="MIT"
@@ -10,13 +11,11 @@ KEYWORDS="~*"
 
 RDEPEND="dev-vcs/git"
 BDEPEND="${RDEPEND}"
+## ensures git is installed before continuing...
 
 S="${WORKDIR}"
 
 src_install() {
-	local primary_uri="https://github.com/gentoo-mirror/gentoo.git"
-	local upstream_uri="https://anongit.gentoo.org/git/repo/sync/gentoo.git"
-
 	insinto /etc/portage/repos.conf
 	newins - gentoo.conf <<EOF
 [DEFAULT]
@@ -50,11 +49,10 @@ sync-uri = https://github.com/gentoo-mirror/gentoo.git
 #UPSTREAM_URI="https://anongit.gentoo.org/git/repo/sync/gentoo.git"
 EOF
 
+#### 👽🦯 probes mirror speed of github.com,  gentoo.org , codeberg.org 
+### adds all mirrors to get remotes in .git of gentoo,   best times ⏱️ wins 🏆 
+# via curl in Milliseconds.. picks faster mirror of the moment... 
 	exeinto /etc/portage/repo.postsync.d
-	sed \
-		-e "s|@PRIMARY_URI@|${primary_uri}|g" \
-		-e "s|@UPSTREAM_URI@|${upstream_uri}|g" \
-		"${FILESDIR}/50-git-remotes.in" > "${T}/50-git-remotes" || die
 	newexe "${T}/50-git-remotes" 50-git-remotes
 	fperms 0755 /etc/portage/repo.postsync.d/50-git-remotes
 
