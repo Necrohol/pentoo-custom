@@ -5,9 +5,11 @@ location="$3"
 [ "$repo" = "gentoo" ] || exit 0
 [ -d "$location/.git" ] || exit 0
 
-PRIMARY_URI="https://github.com/gentoo-mirror/gentoo.git"
-MIRROR_URI="https://codeberg.org/gentoo/gentoo.git"
-UPSTREAM_URI="https://anongit.gentoo.org/git/repo/sync/gentoo.git"
+URIS="
+github|https://github.com/gentoo-mirror/gentoo.git
+codeberg|https://codeberg.org/gentoo/gentoo.git
+gentoo-upstream|https://anongit.gentoo.org/git/repo/sync/gentoo.git
+"
 
 set_remote() {
     name="$1"
@@ -19,6 +21,31 @@ set_remote() {
     fi
 }
 
-set_remote "origin" "$PRIMARY_URI"
-set_remote "codeberg" "$MIRROR_URI"
-set_remote "gentoo-upstream" "$UPSTREAM_URI"
+fastest_url=""
+best_time="999999"
+
+for entry in $URIS; do
+    name="${entry%%|*}"
+    url="${entry#*|}"
+
+    # Keep all mirrors registered as named remotes
+    set_remote "$name" "$url"
+
+    # Measure total time (in ms) to fetch Git smart-HTTP ref advertisement
+    probe_url="${url}/info/refs?service=git-upload-pack"
+    time_sec=$(curl -sS -o /dev/null -L --max-time 5 -w '%{time_total}' "$probe_url" 2>/dev/null)
+
+    if [ -n "$time_sec" ] && [ "$time_sec" != "0.000000" ]; then
+        # Convert seconds to integer milliseconds for POSIX sh comparison
+        time_ms=$(awk "BEGIN {printf \"%d\", $time_sec * 1000}")
+        if [ "$time_ms" -gt 0 ] && [ "$time_ms" -lt "$best_time" ]; then
+            best_time="$time_ms"
+            fastest_url="$url"
+        fi
+    fi
+done
+
+# Point 'origin' to whichever mirror responded fastest
+if [ -n "$fastest_url" ]; then
+    set_remote "origin" "$fastest_url"
+fi
