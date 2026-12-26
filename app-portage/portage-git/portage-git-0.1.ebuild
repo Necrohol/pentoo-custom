@@ -1,0 +1,51 @@
+EAPI=8
+
+DESCRIPTION="Install Git-backed Portage repos.conf and postsync hook for gentoo"
+HOMEPAGE="https://wiki.gentoo.org/wiki/Portage_with_Git" 
+SRC_URI=""
+
+LICENSE="MIT"
+SLOT="0"
+KEYWORDS="~*"
+
+RDEPEND="dev-vcs/git"
+BDEPEND="${RDEPEND}"
+
+S="${WORKDIR}"
+
+src_install() {
+	local primary_uri="https://github.com/gentoo-mirror/gentoo.git"
+	local upstream_uri="https://anongit.gentoo.org/git/repo/sync/gentoo.git"
+
+	insinto /etc/portage/repos.conf
+	newins - gentoo.conf <<EOF
+[DEFAULT]
+auto-sync = yes
+main-repo = gentoo
+strict-misc-digests = true
+sync-allow-hardlinks = true
+sync-rcu = false
+
+[gentoo]
+auto-sync = yes
+location = /var/db/repos/gentoo
+priority = -1000
+strict-misc-digests = true
+sync-allow-hardlinks = true
+sync-openpgp-key-path = /usr/share/openpgp-keys/gentoo-release.asc
+sync-openpgp-key-refresh = false
+sync-rcu = false
+sync-type = git
+sync-uri = ${primary_uri}
+EOF
+
+	exeinto /etc/portage/repo.postsync.d
+	sed \
+		-e "s|@PRIMARY_URI@|${primary_uri}|g" \
+		-e "s|@UPSTREAM_URI@|${upstream_uri}|g" \
+		"${FILESDIR}/50-git-remotes.in" > "${T}/50-git-remotes" || die
+	newexe "${T}/50-git-remotes" 50-git-remotes
+	fperms 0755 /etc/portage/repo.postsync.d/50-git-remotes
+
+	ewarn "Review /etc/portage/repos.conf/gentoo.conf and verify your profile with: eselect profile list"
+}
